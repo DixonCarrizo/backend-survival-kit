@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres-global
+    ports:
+      - "5432:5432"
+    environment:
+      # Esta será la clave del superusuario 'postgres'
+      POSTGRES_PASSWORD: root
+    volumes:
+      # Persistencia de datos obligatoria
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - db-net
+
+volumes:
+  pg_data:
+
+networks:
+  db-net:
+    driver: bridge

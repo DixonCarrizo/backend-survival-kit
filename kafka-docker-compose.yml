@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  zookeeper:
+    image: zookeeper
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+    networks: # <-- Añadido
+      - kafka-net
+
+  kafka:
+    image: wurstmeister/kafka
+    container_name: kafka
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      # --- INICIO DE LA NUEVA CONFIGURACIÓN ---
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:9090,EXTERNAL://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9090,EXTERNAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      # --- FIN DE LA NUEVA CONFIGURACIÓN ---
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_CREATE_TOPICS: "kyc-group:1:1,kyc-co-group:1:1,kyc-mx-group:1:1,kyc-pe-group:1:1,kyc-br-group:1:1,kyc-cl-group:1:1"
+    depends_on:
+      - zookeeper
+    networks:
+      - kafka-net
+
+  # --- SERVICIO KAFDROP AÑADIDO ---
+  kafdrop:
+    image: obsidiandynamics/kafdrop
+    container_name: kafdrop
+    ports:
+      - "8000:9000"
+    environment:
+      KAFKA_BROKERCONNECT: kafka:9090  # <-- El arreglo de red
+      MESSAGE_SENDENABLED: "true"
+    networks:
+      - kafka-net
+    depends_on:
+      - kafka
+
+# --- DEFINICIÓN DE LA RED AÑADIDA AL FINAL ---
+networks:
+  kafka-net:
+    driver: bridge
