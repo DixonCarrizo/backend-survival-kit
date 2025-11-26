@@ -162,18 +162,18 @@ DATABASE_URL=postgresql://postgres:root@localhost:5432/your_database
 - **Zookeeper Image:** `zookeeper`
 - **Kafdrop Image:** `obsidiandynamics/kafdrop`
 - **Network:** `kafka-net`
-- **Pre-created Topics:** `kyc-group`, `kyc-co-group`, `kyc-mx-group`, `kyc-pe-group`, `kyc-br-group`, `kyc-cl-group`
+- **Pre-created Topics:** `events`, `notifications`, `commands`
 
 ```bash
 # Produce a message
 docker exec -it kafka kafka-console-producer.sh \
   --broker-list localhost:9092 \
-  --topic kyc-group
+  --topic events
 
 # Consume messages
 docker exec -it kafka kafka-console-consumer.sh \
   --bootstrap-server localhost:9092 \
-  --topic kyc-group \
+  --topic events \
   --from-beginning
 ```
 

@@ -27,7 +27,7 @@ services:
       KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
       # --- FIN DE LA NUEVA CONFIGURACIÓN ---
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-      KAFKA_CREATE_TOPICS: "kyc-group:1:1,kyc-co-group:1:1,kyc-mx-group:1:1,kyc-pe-group:1:1,kyc-br-group:1:1,kyc-cl-group:1:1"
+      KAFKA_CREATE_TOPICS: "events:1:1,notifications:1:1,commands:1:1"
     depends_on:
       - zookeeper
     networks:
