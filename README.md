@@ -3,6 +3,7 @@
 [![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Apache Kafka](https://img.shields.io/badge/Apache%20Kafka-231F20?style=for-the-badge&logo=apachekafka&logoColor=white)](https://kafka.apache.org/)
+[![Redis](https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white)](https://redis.io/)
 [![OrbStack](https://img.shields.io/badge/OrbStack-000000?style=for-the-badge&logo=apple&logoColor=white)](https://orbstack.dev/)
 
 > 🚀 A curated collection of Docker Compose helpers for backend local development.  
@@ -88,6 +89,12 @@ alias dkafka-up='docker compose -f $LOCAL_STACK/kafka-docker-compose.yml up -d'
 alias dkafka-down='docker compose -f $LOCAL_STACK/kafka-docker-compose.yml down'
 alias dkafka-logs='docker compose -f $LOCAL_STACK/kafka-docker-compose.yml logs -f'
 
+# Redis
+alias dredis-up='docker compose -f $LOCAL_STACK/redis-docker-compose.yml up -d'
+alias dredis-down='docker compose -f $LOCAL_STACK/redis-docker-compose.yml down'
+alias dredis-logs='docker compose -f $LOCAL_STACK/redis-docker-compose.yml logs -f'
+alias dredis-cli='docker exec -it redis-global redis-cli'
+
 # Quick status check
 alias dps='docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"'
 ```
@@ -110,6 +117,9 @@ dkafka-up
 # Jump into psql shell instantly
 dpg-shell
 
+# Redis CLI access
+dredis-cli
+
 # Check what's running
 dps
 ```
@@ -126,6 +136,8 @@ dps
 | **Kafka** | `9092` (external) | — | `localhost:9092` |
 | **Zookeeper** | `2181` | — | Internal use |
 | **Kafdrop** | `8000` | — | [http://localhost:8000](http://localhost:8000) |
+| **Redis 7** | `6379` | — | `redis-cli -h localhost` |
+| **Redis Commander** | `8081` | — | [http://localhost:8081](http://localhost:8081) |
 
 ### Service Details
 
@@ -167,6 +179,28 @@ docker exec -it kafka kafka-console-consumer.sh \
 
 > 🖥️ **Kafdrop UI:** Access the Kafka web interface at [http://localhost:8000](http://localhost:8000)
 
+#### 🔴 Redis
+
+- **Redis Image:** `redis:7-alpine`
+- **Redis Commander Image:** `rediscommander/redis-commander`
+- **Container:** `redis-global`
+- **Persistence:** Data stored in Docker volume `redis_data` (AOF enabled)
+- **Network:** `cache-net`
+
+```bash
+# Connect via CLI
+redis-cli -h localhost -p 6379
+
+# Connect from your app
+REDIS_URL=redis://localhost:6379
+
+# Basic commands
+redis-cli SET mykey "Hello"
+redis-cli GET mykey
+```
+
+> 🖥️ **Redis Commander UI:** Access the Redis web interface at [http://localhost:8081](http://localhost:8081)
+
 ---
 
 ## 📁 Project Structure
@@ -179,7 +213,7 @@ docker exec -it kafka kafka-console-consumer.sh \
 ├── postgres-docker-compose.yml    # PostgreSQL 16 Alpine
 ├── kafka-docker-compose.yml       # Kafka + Zookeeper + Kafdrop
 ├── otel-docker-compose.yml        # OpenTelemetry (coming soon)
-├── redis-docker-compose.yml       # Redis (planned)
+├── redis-docker-compose.yml       # Redis 7 + Redis Commander
 ├── activemq-docker-compose.yml    # ActiveMQ (planned)
 └── sqs-docker-compose.yml         # LocalStack SQS (planned)
 ```
@@ -192,7 +226,7 @@ Upcoming service configurations:
 
 | Service | Status | Description |
 |---------|--------|-------------|
-| 🔴 **Redis** | Planned | In-memory cache & message broker |
+| ✅ **Redis** | Done | In-memory cache & message broker |
 | 📡 **OpenTelemetry Collector** | In Progress | Observability pipeline (traces, metrics, logs) |
 | 📬 **ActiveMQ** | Planned | JMS message broker |
 | 📦 **LocalStack SQS** | Planned | AWS SQS emulation for local development |
