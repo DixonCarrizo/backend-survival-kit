@@ -4,6 +4,7 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Apache Kafka](https://img.shields.io/badge/Apache%20Kafka-231F20?style=for-the-badge&logo=apachekafka&logoColor=white)](https://kafka.apache.org/)
 [![Redis](https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white)](https://redis.io/)
+[![MinIO](https://img.shields.io/badge/MinIO-C72F49?style=for-the-badge&logo=minio&logoColor=white)](https://min.io/)
 [![OrbStack](https://img.shields.io/badge/OrbStack-000000?style=for-the-badge&logo=apple&logoColor=white)](https://orbstack.dev/)
 
 > 🚀 A curated collection of Docker Compose helpers for backend local development.  
@@ -51,6 +52,12 @@ Start any service stack:
 # Start PostgreSQL
 docker compose -f postgres-docker-compose.yml up -d
 
+# Start Redis
+docker compose -f redis-docker-compose.yml up -d
+
+# Start MinIO S3-compatible storage
+docker compose -f bucket-docker-compose.yml up -d
+
 # Start Kafka ecosystem
 docker compose -f kafka-docker-compose.yml up -d
 ```
@@ -60,6 +67,8 @@ Stop services:
 ```bash
 docker compose -f postgres-docker-compose.yml down
 docker compose -f kafka-docker-compose.yml down
+docker compose -f redis-docker-compose.yml down
+docker compose -f bucket-docker-compose.yml down
 ```
 
 ---
@@ -94,6 +103,11 @@ alias dredis-up='docker compose -f $LOCAL_STACK/redis-docker-compose.yml up -d'
 alias dredis-down='docker compose -f $LOCAL_STACK/redis-docker-compose.yml down'
 alias dredis-logs='docker compose -f $LOCAL_STACK/redis-docker-compose.yml logs -f'
 alias dredis-cli='docker exec -it redis-global redis-cli'
+
+# MinIO S3-compatible storage
+alias dminio-up='docker compose -f $LOCAL_STACK/bucket-docker-compose.yml up -d'
+alias dminio-down='docker compose -f $LOCAL_STACK/bucket-docker-compose.yml down'
+alias dminio-logs='docker compose -f $LOCAL_STACK/bucket-docker-compose.yml logs -f'
 
 # Quick status check
 alias dps='docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"'
@@ -138,6 +152,7 @@ dps
 | **Kafdrop** | `8000` | — | [http://localhost:8000](http://localhost:8000) |
 | **Redis 7** | `6379` | — | `redis-cli -h localhost` |
 | **Redis Commander** | `8081` | — | [http://localhost:8081](http://localhost:8081) |
+| **MinIO** | `9002` (API) / `9001` (Console) | user: `MINIO_USER` / pass: `MINIO_PASS` | [http://localhost:9001](http://localhost:9001) |
 
 ### Service Details
 
@@ -201,6 +216,42 @@ redis-cli GET mykey
 
 > 🖥️ **Redis Commander UI:** Access the Redis web interface at [http://localhost:8081](http://localhost:8081)
 
+#### 🪣 MinIO (S3-compatible Storage)
+
+- **Image:** `quay.io/minio/minio`
+- **Container:** `minio`
+- **Persistence:** Data stored in host volume `~/minio/data`
+- **API Port:** `9002` (S3 API)
+- **Console Port:** `9001` (Web UI)
+
+```bash
+# Access via CLI (requires aws-cli)
+aws s3 ls --endpoint-url http://localhost:9002 --profile minio-local
+
+# Configure aws-cli for MinIO
+aws configure --profile minio-local
+# AWS Access Key ID: MINIO_USER
+# AWS Secret Access Key: MINIO_PASS
+# Default region name: us-east-1
+
+# Create a bucket
+aws s3 mb s3://my-bucket --endpoint-url http://localhost:9002 --profile minio-local
+
+# Upload a file
+aws s3 cp local-file.txt s3://my-bucket/ --endpoint-url http://localhost:9002 --profile minio-local
+```
+
+> 🖥️ **MinIO Console UI:** Access the MinIO web interface at [http://localhost:9001](http://localhost:9001)
+> 
+> 🔧 **Application Configuration:**
+> ```
+> AWS_ENDPOINT=http://localhost:9002
+> AWS_ACCESS_KEY_ID=MINIO_USER
+> AWS_SECRET_ACCESS_KEY=MINIO_PASS
+> AWS_REGION=us-east-1
+> AWS_S3_FORCE_PATH_STYLE=true
+> ```
+
 ---
 
 ## 📁 Project Structure
@@ -214,6 +265,7 @@ redis-cli GET mykey
 ├── kafka-docker-compose.yml       # Kafka + Zookeeper + Kafdrop
 ├── otel-docker-compose.yml        # OpenTelemetry (coming soon)
 ├── redis-docker-compose.yml       # Redis 7 + Redis Commander
+├── bucket-docker-compose.yml      # MinIO S3-compatible storage
 ├── activemq-docker-compose.yml    # ActiveMQ (planned)
 └── sqs-docker-compose.yml         # LocalStack SQS (planned)
 ```
@@ -227,6 +279,7 @@ Upcoming service configurations:
 | Service | Status | Description |
 |---------|--------|-------------|
 | ✅ **Redis** | Done | In-memory cache & message broker |
+| ✅ **MinIO** | Done | S3-compatible object storage |
 | 📡 **OpenTelemetry Collector** | In Progress | Observability pipeline (traces, metrics, logs) |
 | 📬 **ActiveMQ** | Planned | JMS message broker |
 | 📦 **LocalStack SQS** | Planned | AWS SQS emulation for local development |
